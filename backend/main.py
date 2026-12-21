@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-import model
-import schema
+from . import model
+from . import schema
 from database import SessionLocal, engine, get_db
 from pydantic import BaseModel, Field
 
@@ -50,7 +50,7 @@ def create_expense(expense: schema.ExpenseCreate, db: Session = Depends(get_db))
     db.refresh(db_expense)
     return db_expense
 
-# PUT updat expense
+# PUT update expense
 @app.put("/expenses/{expense_id}", response_model=schema.Expense)
 def update_expense(
     expense_id: int,
@@ -60,7 +60,7 @@ def update_expense(
     db_expense = db.query(model.Expense).filter(model.Expense.id == expense_id).first()
     if not db_expense:
         raise HTTPException(status_code=404, detail="Expense not found")
-    # remplecer expense.dict() par expense.model_dump() si on utilise pydantic v2 expense.dict() = obsolete en pydantic v2
+    # remplacer expense.dict() par expense.model_dump() si on utilise pydantic v2 expense.dict() = obsolete en pydantic v2
     for key, value in expense.model_dump().items():
         setattr(db_expense, key, value)
         

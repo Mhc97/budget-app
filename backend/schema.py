@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
+
 class ExpenseBase(BaseModel):
     title: str
     amount: float
