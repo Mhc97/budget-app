@@ -44,7 +44,7 @@ def get_expense(expense_id: int, db: Session = Depends(get_db)):
 # POST create expense
 @app.post("/expenses", response_model=schema.Expense)
 def create_expense(expense: schema.ExpenseCreate, db: Session = Depends(get_db)):
-    db_expense = model.Expense(**expense.dict())
+    db_expense = model.Expense(**expense.model_dump())
     db.add(db_expense)
     db.commit()
     db.refresh(db_expense)
@@ -60,8 +60,8 @@ def update_expense(
     db_expense = db.query(model.Expense).filter(model.Expense.id == expense_id).first()
     if not db_expense:
         raise HTTPException(status_code=404, detail="Expense not found")
-    
-    for key, value in expense.dict().items():
+    # remplecer expense.dict() par expense.model_dump() si on utilise pydantic v2 expense.dict() = obsolete en pydantic v2
+    for key, value in expense.model_dump().items():
         setattr(db_expense, key, value)
         
     db.commit()

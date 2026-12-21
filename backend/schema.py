@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class ExpenseBase(BaseModel):
     title: str
@@ -10,6 +10,7 @@ class ExpenseCreate(ExpenseBase):
 
 class Expense(ExpenseBase):
     id: int
+    # model_config = ConfigDict(from_attributes=True)
     
     class Config:
         from_attributes = True 
