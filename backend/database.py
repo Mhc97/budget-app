@@ -1,5 +1,7 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
+# ancienne version de sql alchemy
+# from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base # nouvelle version de sql alchemy
 from sqlalchemy.orm import sessionmaker
 
 
