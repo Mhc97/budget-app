@@ -1,4 +1,5 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
+from pydantic import ConfigDict
 
 
 class ExpenseBase(BaseModel):
@@ -11,10 +12,11 @@ class ExpenseCreate(ExpenseBase):
 
 class Expense(ExpenseBase):
     id: int
-    # model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
     
-    class Config:
-        from_attributes = True 
+    # l'ancienne version de pydentic pour la conevsion des objets sqlalchemy en pydantic
+    # class Config:
+    #     from_attributes = True 
         # Pydabtic v2 -> permet de convertir des objet SQLAlchemy en Pydantic
         # orm_mode = True # Pydantic v1 
     
