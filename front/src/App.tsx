@@ -52,8 +52,7 @@ function App() {
       });
     if (!response.ok) throw new Error('Erreur création');
     const newExpense = await response.json();
-    setExpenses([...expenses, newExpense]);
-    setAmount('');
+    setExpenses(prev => [...prev, newExpense]);
     setTitle('');
     setAmount('');
     setCategory('');
@@ -68,28 +67,75 @@ const deleteExpenses = async (id: number) => {
     const response = await fetch(`${API_URL}/expenses/${id}`,{
       method: 'DELETE',
     });
-    if (!Response.ok) throw new Error(`Erreur suppression`);
-    setExpenses(expenses.filter(e => e.id !== id));
+
+    if (!response.ok) throw new Error(`suppression des erreurs`);
+
+    setExpenses(prev => prev.filter(e => e.id !== id));
+
   } catch (err) {
     setError(err instanceof Error ? err.message : 'Erreur');
   }
 };  
+  const total = expenses.reduce(
+  (sum, expense) => sum + expense.amount,
+  0
+);
 
   if (loading) return <div>Chargement... </div>;
   if (error) return <div>Erreur : {error}</div>;
 
+  // 
+  
+  
   return (
+    
   <>
     <div style={{ padding: '20px', fontFamily: 'Arial' }}>
       <h1>💰 Budget App</h1>
+      
       <h2>Listes des dépenses</h2>
+      <h2>Total : {total.toFixed(2)} €</h2>
       <ul>
-        {expenses.map(expense => (
-          <li key={expense.id}>
-            <strong>{expense.title}</strong> : {expense.amount}€ ({expense.category})
-          </li>
-        ))}
-      </ul>
+  {expenses.map(expense => (
+    <li key={expense.id}>
+      <strong>{expense.title}</strong> :
+      {expense.amount}€ ({expense.category})
+
+      <button onClick={() => deleteExpenses(expense.id)}>
+        Supprimer
+      </button>
+    </li>
+  ))}
+</ul>
+      <form onSubmit={addExpense}>
+  <input
+    type="text"
+    placeholder="Nom de la dépense"
+    value={title}
+    onChange={e => setTitle(e.target.value)}
+    required
+  />
+
+  <input
+    type="number"
+    placeholder="Montant (€)"
+    value={amount}
+    onChange={e => setAmount(e.target.value)}
+    min="0.01"
+    step="0.01"
+    required
+  />
+
+  <input
+    type="text"
+    placeholder="Catégorie"
+    value={category}
+    onChange={e => setCategory(e.target.value)}
+    required
+  />
+
+  <button type="submit">Ajouter une dépense</button>
+</form>
     </div>
     <Footer/>
     </>
