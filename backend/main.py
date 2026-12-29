@@ -11,7 +11,7 @@ model.BASE.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-# autorise react à appeler l'api
+# autorise react a appelée l'api
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
