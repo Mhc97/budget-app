@@ -42,7 +42,11 @@ def get_expense(expense_id: int, db: Session = Depends(get_db)):
     return expense
 
 # POST create expense
-@app.post("/expenses", response_model=schema.Expense)
+@app.post(
+    "/expenses",
+    response_model=schema.Expense,
+    status_code=201
+)
 def create_expense(expense: schema.ExpenseCreate, db: Session = Depends(get_db)):
     db_expense = model.Expense(**expense.model_dump())
     db.add(db_expense)
@@ -68,6 +72,32 @@ def update_expense(
     db.refresh(db_expense)
     return db_expense
 
+# PUT expense
+
+@app.patch("/expenses/{expense_id}", response_model=schema.Expense)
+def patch_expense(
+        expense_id: int,
+        expense: schema.ExpenseUpdate,
+        db: Session = Depends(get_db)
+    ):
+        db_expense = db.query(model.Expense).filter(
+            model.Expense.id == expense_id
+        ).first()
+    
+        if not db_expense:
+            raise HTTPException(
+            status_code=404,
+            detail="Expense not found"
+            )
+        update_data = expense.model_dump(exclude_unset=True)
+    
+        for key, value in update_data.items():
+            setattr(db_expense, key, value)
+        
+            db.commit()
+            db.refresh(db_expense)
+
+        return db_expense
 
 # DELETE expense
 @app.delete("/expense/{expense_id}")

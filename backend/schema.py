@@ -19,4 +19,8 @@ class Expense(ExpenseBase):
     #     from_attributes = True 
         # Pydabtic v2 -> permet de convertir des objet SQLAlchemy en Pydantic
         # orm_mode = True # Pydantic v1 
-    
+#  Pour faire la modification partielle
+class ExpenseUpdate(BaseModel):
+    title: str | None = None
+    amount: float | None = None
+    category: str | None = None
