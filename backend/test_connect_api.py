@@ -1,10 +1,7 @@
-from fastapi import FastAPI
+# from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from main import app
 
-app = FastAPI()
-
-@app.get("/")
 async def read_root():
     return {"message":"hello"}
 
@@ -21,7 +18,7 @@ def test_get_expenses():
     assert isinstance(response.json(), list)
 
 def test_read_root1():
-    response1 = client.get("/")
+    response1 = client.get("")
     assert response1.status_code == 201
     
 
