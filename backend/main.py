@@ -99,14 +99,20 @@ def patch_expense(
         return db_expense
 
 # DELETE expense
-@app.delete("/expense/{expense_id}")
+@app.delete("/expenses/{expense_id}")
 def delete_expense(expense_id: int, db: Session = Depends(get_db)):
-    db_expense = db.query(model.Expense).filter(model.Expense.id == expense_id).first()
+    db_expense = db.query(model.Expense).filter(
+        model.Expense.id == expense_id).first()
+    
     if not db_expense:
-        raise HTTPException(status_code=404, detail="Expense not found")
+        raise HTTPException(
+            status_code=404, 
+            detail="Expense not found"
+        )
     
     db.delete(db_expense)
     db.commit()
+    
     return {"message":"Expense deleted"}
 
 class ExpenseBase(BaseModel):

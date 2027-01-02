@@ -1,34 +1,653 @@
-* {
-  background-color: #c2f2ff;
-  color: black;
-  cursor:initial
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+/* =========================================================
+   1. VARIABLES
+   ========================================================= */
+:root {
+  color-scheme: dark;
+
+  /* Fonds et surfaces */
+  --bg: #0a0a0f;
+  --bg-2: #0d0d14;
+  --surface: #14141f;
+  --surface-2: #1a1a26;
+  --glass: rgb(20 20 31 / 0.74);
+
+  /* Bordures (contraste renforcé) */
+  --border: rgb(255 255 255 / 0.14);
+  --border-strong: rgb(255 255 255 / 0.28);
+  --border-field: #6b6b85;          /* 3:1 minimum sur les surfaces */
+
+  /* Accents */
+  --red: #e50914;
+  --red-2: #ff1744;
+  --red-deep: #d8103f;              /* fin de dégradé lisible sous texte blanc */
+  --cyan: #00d9ff;
+  --success: #00e676;
+  --danger: #ff3d71;
+  --text: #f5f5f7;
+  --text-2: #a0a0b0;
+
+  /* Typographie */
+  --font-sans: 'Inter', 'SF Pro Display', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-h2: clamp(1.25rem, 1rem + 1vw, 1.625rem);
+  --fs-h1: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --fs-total: clamp(2.75rem, 1.5rem + 6vw, 5.5rem);
+
+  /* Espaces et formes */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --sidebar-w: 248px;
+
+  /* Effets et mouvement */
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 30px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 4px 12px rgb(0 0 0 / 0.5), 0 24px 64px rgb(0 0 0 / 0.55);
+  --glow-red: 0 4px 18px rgb(229 9 20 / 0.25);
+  --spot-size: 420px;
+  --spot-color: rgb(255 23 68 / 0.11);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 200ms var(--ease);
+  --t-med: 320ms var(--ease);
 }
+
+/* =========================================================
+   2. BASE ET ATMOSPHÈRE CINÉMA
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); }
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  min-height: 100dvh;
+  color: var(--text);
+  font: 400 var(--fs-md) / 1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1{
-  transition: 2s
+/* Halo rouge "projecteur" en haut de page + vignette d'écran */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 48% at 50% -8%, rgb(229 9 20 / 0.24), transparent 70%),
+    radial-gradient(ellipse 130% 100% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.55));
 }
 
-h1:hover{
-  color: yellow;
-  transition: 2s;
-  
-}
-h1:active{
-  color: rgb(255, 162, 0);
-  transition: 3s;
+/* =========================================================
+   3. HIÉRARCHIE TYPOGRAPHIQUE
+   ========================================================= */
+h1, h2, h3 { margin: 0 0 var(--s-3); line-height: 1.1; text-wrap: balance; }
+h1 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.045em; }
+h2 { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.028em; }
+h3 { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.018em; }
+p  { margin: 0 0 var(--s-4); max-width: 68ch; color: var(--text-2); }
+a  { color: var(--cyan); text-underline-offset: 3px; }
+code { font-family: var(--font-mono); font-size: 0.9em; }
 
+.amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* =========================================================
+   4. STRUCTURE, SIDEBAR / NAVBAR
+   ========================================================= */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--s-5) var(--s-4);
+  display: grid;
+  gap: var(--s-5);
+}
+
+.grid { display: grid; gap: var(--s-4); }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  overflow-x: auto;
+  background: rgb(13 13 20 / 0.72);
+  backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar__brand { font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
+.nav { display: flex; gap: var(--s-1); }
+
+.nav__link {
+  position: relative;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+
+/* Indicateur actif : trait rouge qui se déploie */
+.nav__link::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--s-3) 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--red-2);
+  box-shadow: 0 0 8px rgb(255 23 68 / 0.55);
+  scale: 0 1;
+  transition: scale var(--t-med);
+}
+
+.nav__link:hover { color: var(--text); background: rgb(255 255 255 / 0.05); }
+.nav__link--active, .nav__link[aria-current="page"] { color: var(--text); background: rgb(255 255 255 / 0.07); }
+.nav__link--active::after, .nav__link[aria-current="page"]::after { scale: 1 1; }
+
+/* =========================================================
+   5. CARDS : VIGNETTE ET SPOTLIGHT
+   ========================================================= */
+.card {
+  position: relative;
+  isolation: isolate;
+  padding: var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(130% 130% at 50% 25%, transparent 48%, rgb(0 0 0 / 0.5)),  /* vignette */
+    radial-gradient(70% 90% at 0% 0%, rgb(229 9 20 / 0.09), transparent 70%),  /* mesh */
+    radial-gradient(60% 80% at 100% 100%, rgb(0 217 255 / 0.05), transparent 70%),
+    var(--glass);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  transition: transform var(--t-med), border-color var(--t-med), box-shadow var(--t-med);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Lumière qui suit la souris (--mx et --my fournis par cursor.js) */
+.card--spotlight::before,
+.card--spotlight::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-med);
+}
+
+.card--spotlight::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--spot-size) circle at var(--mx, 50%) var(--my, 50%), var(--spot-color), transparent 70%);
+}
+
+/* Liseré éclairé uniquement près du pointeur */
+.card--spotlight::after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.65), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .card--spotlight:hover::before,
+  .card--spotlight:hover::after { opacity: 1; }
+}
+
+/* =========================================================
+   6. CARD TOTAL ET CARDS DE DÉPENSES
+   ========================================================= */
+.total { padding-block: var(--s-6); --spot-size: 600px; }
+.total__label { color: var(--text-2); font-weight: 500; }
+
+.total__amount {
+  display: block;
+  font-size: var(--fs-total);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  background: linear-gradient(180deg, #fff 35%, #b9b9c8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.total__trend { font-size: var(--fs-sm); color: var(--success); }
+.total__trend--up { color: var(--danger); }
+
+.expense {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon category amount"
+    "icon date     actions";
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  padding: var(--s-4);
+}
+
+.expense__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.expense__category { grid-area: category; font-weight: 600; letter-spacing: -0.012em; }
+.expense__date     { grid-area: date; color: var(--text-2); font-size: var(--fs-sm); }
+.expense__amount   { grid-area: amount; justify-self: end; font-size: var(--fs-lg); font-weight: 700; }
+.expense__actions  { grid-area: actions; justify-self: end; display: flex; gap: var(--s-1); }
+
+/* =========================================================
+   7. BOUTONS
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: 600 var(--fs-sm) var(--font-sans);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast), filter var(--t-fast);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--red), var(--red-deep));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.btn--primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--glow-red); }
+
+.btn--secondary { border-color: rgb(0 217 255 / 0.65); color: var(--cyan); }
+.btn--secondary:hover:not(:disabled) { background: rgb(0 217 255 / 0.08); }
+
+.btn--icon { min-height: 32px; width: 32px; padding: 0; border-color: var(--border); }
+.btn--icon:hover { background: rgb(255 255 255 / 0.08); }
+
+/* =========================================================
+   8. FORMULAIRE
+   ========================================================= */
+.form { display: grid; gap: var(--s-4); }
+.field { display: grid; gap: var(--s-2); }
+.field__label { font-size: var(--fs-sm); font-weight: 500; }
+.field__error { font-size: var(--fs-xs); color: var(--danger); }
+
+.input, .select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--border-field);
+  border-radius: var(--r-md);
+  background-color: rgb(10 10 15 / 0.65);
+  color: var(--text);
+  font: 400 var(--fs-md) var(--font-sans);
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+textarea.input { padding-block: var(--s-3); resize: vertical; }
+.input::placeholder { color: var(--text-2); }
+.input:hover, .select:hover { border-color: #8b8ba6; }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+
+.input:focus-visible, .select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+  animation: ringPulse 900ms var(--ease) 1;
+}
+
+@keyframes ringPulse {
+  from { box-shadow: 0 0 0 0 rgb(0 217 255 / 0.4); }
+  to   { box-shadow: 0 0 0 8px rgb(0 217 255 / 0); }
+}
+
+/* Select personnalisé : chevron dessiné en CSS */
+.select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
+    linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+  background-position: right 20px center, right 15px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.select option { background: var(--surface-2); }
+
+/* Datepicker natif */
+.input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.input::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: pointer; }
+
+/* =========================================================
+   9. TABLEAU DES TRANSACTIONS
+   ========================================================= */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--glass);
+}
+
+.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th, .table td { padding: var(--s-3) var(--s-4); text-align: left; }
+.table th { color: var(--text-2); font-weight: 500; border-bottom: 1px solid var(--border-strong); }
+.table td { border-bottom: 1px solid var(--border); }
+.table tbody tr { transition: background-color var(--t-fast); }
+.table tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.025); }
+.table tbody tr:hover { background: rgb(255 255 255 / 0.065); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .amount { text-align: right; }
+
+/* =========================================================
+   10. BADGES DE CATÉGORIES
+   ========================================================= */
+.badge {
+  --c: #c3c3d4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 11%, transparent);
+  color: var(--c);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge--food      { --c: #ffb020; }
+.badge--transport { --c: var(--cyan); }
+.badge--loisirs   { --c: #c792ff; }
+.badge--factures  { --c: #ff8a9f; }
+.badge--autres    { --c: #c3c3d4; }
+
+/* =========================================================
+   11. TOASTS ET MODALE
+   ========================================================= */
+.toasts {
+  position: fixed;
+  z-index: 60;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  left: var(--s-4);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.toast {
+  --c: var(--cyan);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--c);
+  border-radius: var(--r-md);
+  background: rgb(26 26 38 / 0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+  animation: enter 320ms var(--ease) both;
+}
+.toast--success { --c: var(--success); }
+.toast--error   { --c: var(--danger); }
+
+/* Modale en <div> : un <dialog> natif passerait au-dessus du curseur */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: rgb(5 5 8 / 0.7);
+  backdrop-filter: blur(12px);
+  animation: fade 200ms var(--ease) both;
+}
+
+.modal {
+  width: min(100%, 480px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: var(--s-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: enter 320ms var(--ease) both;
+}
+.modal__actions { display: flex; justify-content: flex-end; gap: var(--s-3); margin-top: var(--s-5); }
+
+/* =========================================================
+   12. EMPTY STATE ET SKELETON
+   ========================================================= */
+.empty { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-6); text-align: center; }
+
+/* Illustration : un ticket de caisse éclairé par un projecteur */
+.empty__art {
+  width: 96px;
+  height: 120px;
+  border-radius: 10px 10px 0 0;
+  background:
+    repeating-linear-gradient(transparent 0 16px, rgb(255 255 255 / 0.28) 16px 18px) center 18px / 60% 72px no-repeat,
+    radial-gradient(100% 70% at 50% 0%, rgb(255 23 68 / 0.55), transparent),
+    var(--surface-2);
+  /* bord inférieur dentelé */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 87.5% 92%, 75% 100%, 62.5% 92%, 50% 100%, 37.5% 92%, 25% 100%, 12.5% 92%, 0 100%);
+}
+
+.skeleton {
+  min-height: 1rem;
+  border-radius: var(--r-sm);
+  background: linear-gradient(100deg, var(--surface) 30%, #262638 50%, var(--surface) 70%) 0 0 / 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* =========================================================
+   13. FOCUS ET SCROLLBAR
+   ========================================================= */
+:where(a, button, summary, [tabindex], .clickable):focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+/* Firefox (et navigateurs sans ::-webkit-scrollbar) */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: #3a3a4f transparent; }
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-2); }
+::-webkit-scrollbar-thumb { background: #3a3a4f; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+/* =========================================================
+   14. CURSEUR PERSONNALISÉ
+   Le conteneur reçoit translate3d (JS), le ::before porte le dessin
+   et le scale : les deux transformations ne se perturbent pas.
+   ========================================================= */
+.cursor-dot, .cursor-halo {
+  --cursor: var(--red-2);
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.cursor-halo { mix-blend-mode: screen; }
+
+.cursor-dot::before, .cursor-halo::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition: scale var(--t-fast), border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.cursor-dot::before {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: var(--cursor);
+  animation: cursorBlink 1.2s ease-in-out infinite;
+}
+
+.cursor-halo::before { width: 32px; height: 32px; margin: -16px; border: 1px solid var(--cursor); }
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1;   box-shadow: 0 0 6px var(--cursor), 0 0 12px var(--cursor); }
+  50%      { opacity: 0.4; box-shadow: 0 0 3px var(--cursor), 0 0 6px var(--cursor); }
+}
+
+.cursor-dot.is-hover, .cursor-halo.is-hover { --cursor: var(--cyan); }
+.cursor-dot.is-hover::before, .cursor-halo.is-hover::before { scale: 1.5; }
+.cursor-halo.is-hover::before { animation: haloPulse 1.4s ease-in-out infinite; }
+.cursor-dot.is-down::before, .cursor-halo.is-down::before { scale: 0.8; }
+@keyframes haloPulse { 50% { opacity: 0.4; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-dot, .cursor-halo { display: block; }
+  .cursor-dot.is-visible, .cursor-halo.is-visible { opacity: 1; }
+  /* Le curseur natif n'est masqué que si le JS fonctionne */
+  html.has-cursor, html.has-cursor * { cursor: none; }
+}
+
+/* =========================================================
+   15. ANIMATIONS D'ENTRÉE ET AU SCROLL
+   ========================================================= */
+/* "translate" et non "transform", pour ne pas bloquer le hover */
+@keyframes enter { from { opacity: 0; translate: 0 10px; } }
+@keyframes fade  { from { opacity: 0; } }
+
+.card { animation: enter 350ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.card:nth-child(2) { --i: 1; }
+.card:nth-child(3) { --i: 2; }
+.card:nth-child(4) { --i: 3; }
+.card:nth-child(n + 5) { --i: 4; }
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: 2px;
+  background: var(--red-2);
+  transform-origin: left;
+  scale: 0 1;
+}
+
+/* Amélioration progressive : sans support, tout reste simplement visible */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal 1ms linear both;
+      animation-timeline: view();      /* toujours APRÈS le raccourci animation */
+      animation-range: entry 0% entry 55%;
+    }
+    .scroll-progress {
+      animation: progress 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes reveal   { from { opacity: 0.15; translate: 0 24px; scale: 0.985; } }
+@keyframes progress { to { scale: 1 1; } }
+
+/* =========================================================
+   16. VIEW TRANSITIONS
+   Chaque view-transition-name doit être UNIQUE dans la page.
+   Dépenses : style={{ viewTransitionName: `expense-${id}` }}
+   ========================================================= */
+@view-transition { navigation: auto; } /* sites multi-pages uniquement */
+
+.sidebar     { view-transition-name: sidebar; }
+.page__title { view-transition-name: page-title; }
+.total       { view-transition-name: total; }
+.expense     { view-transition-class: expense; }
+
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+::view-transition-group(.expense) { animation-duration: 260ms; }
+
+/* =========================================================
+   17. RESPONSIVE (mobile-first)
+   ========================================================= */
+@media (min-width: 640px) {
+  .main { padding: var(--s-6) var(--s-5); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > .total { grid-column: 1 / -1; }
+  .form--inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toasts { left: auto; width: 360px; }
+}
+
+@media (min-width: 1024px) {
+  .app { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+  .sidebar {
+    height: 100dvh;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--s-5) var(--s-3);
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+  .nav { flex-direction: column; }
+  .nav__link::after { inset: 9px auto 9px 0; width: 2px; height: auto; scale: 1 0; }
+}
+
+@media (min-width: 1440px) {
+  :root { --sidebar-w: 280px; }
+  .main { max-width: 1360px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =========================================================
+   18. MOUVEMENT RÉDUIT
+   !important justifié : préférence d'accessibilité prioritaire.
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

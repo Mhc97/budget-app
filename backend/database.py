@@ -21,7 +21,8 @@ if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
 # Créer le moteur de la BDD(base de données)
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, 
-    connect_args=connect_args
+    connect_args=connect_args,
+    pool_pre_ping=True
 )
 
 # Créer la session 
