@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from main import app
+from backend.main import app
 
 client = TestClient(app)
 
@@ -14,8 +14,8 @@ def test_create_expense():
         "amount": 10.0,
         "category": "Test"
     })
-    
-    assert response.status_code == 200
+# changer le port 200 en 201 pour la création j'ai du chercher mes j'ai réussi sans ia
+    assert response.status_code == 201
     assert response.json()["title"] == "Test"
     
 def test_get_expenses():
