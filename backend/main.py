@@ -1,9 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-import model
-import schema
-from database import SessionLocal, engine, get_db
+from . import model, schema
+from .database import SessionLocal, engine, get_db
 from pydantic import BaseModel, Field
 
 # Créer les tables dans la DB

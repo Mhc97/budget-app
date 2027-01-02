@@ -10,7 +10,8 @@ services:
     environment:
       DATABASE_URL: "postgresql+psycopg://budget_user:budget_password@db:5432/budget_db"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   db:
@@ -29,6 +30,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+      start_period: 10s
     restart: unless-stopped
 
 volumes:

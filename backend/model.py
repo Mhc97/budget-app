@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Float
-from database import BASE
+from .database import BASE
 
 class Expense(BASE):
     __tablename__="expenses"
