@@ -109,7 +109,8 @@ J'ai ensuite relancé les tests avec Pytest pour vérifier la correction.
 
 🎥 Démonstration du débogage
 
-<video controls src="debug-sessionmaker-muet.mp4" title="Title"></video>
+<!-- <video controls src="debug-sessionmaker-muet.mp4" title="Title"></video> -->
+[Regarder la vidéo : debug-sessionmaker-muet.mp4](front/debug-sessionmaker-muet.mp4)
 
 Cette expérience m'a permis de progresser dans la lecture des traces d'erreur Python, l'analyse des messages d'exception et le débogage avec SQLAlchemy.
 
